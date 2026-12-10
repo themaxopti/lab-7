@@ -1,0 +1,49 @@
+{
+  "_format": "hh3-sol-build-info-1",
+  "id": "solc-0_8_39-9110fd2a88f151b274155faedf7a5604194370d1",
+  "solcVersion": "0.8.39",
+  "solcLongVersion": "0.8.39+commit.ce47f2c8",
+  "compilerType": "solc",
+  "toolVersions": {
+    "hardhat": "3.25.0"
+  },
+  "userSourceNameMap": {
+    "contracts/multisig/MultiSigWallet.sol": "project/contracts/multisig/MultiSigWallet.sol"
+  },
+  "input": {
+    "language": "Solidity",
+    "settings": {
+      "evmVersion": "osaka",
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "outputSelection": {
+        "*": {
+          "": [
+            "ast"
+          ],
+          "*": [
+            "abi",
+            "evm.bytecode.linkReferences",
+            "evm.bytecode.object",
+            "evm.bytecode.opcodes",
+            "evm.bytecode.sourceMap",
+            "evm.deployedBytecode.immutableReferences",
+            "evm.deployedBytecode.linkReferences",
+            "evm.deployedBytecode.object",
+            "evm.deployedBytecode.opcodes",
+            "evm.deployedBytecode.sourceMap",
+            "evm.methodIdentifiers"
+          ]
+        }
+      },
+      "remappings": []
+    },
+    "sources": {
+      "project/contracts/multisig/MultiSigWallet.sol": {
+        "content": "// SPDX-License-Identifier: UNLICENSED\r\npragma solidity 0.8.39;\r\n\r\ncontract MultiSigWallet {\r\n  address[] public owners;\r\n  mapping(address => bool) public isOwner;\r\n  uint public requiredConfirmations;\r\n\r\n  struct Transaction {\r\n    address to;\r\n    uint value;\r\n    bytes data;\r\n    bool executed;\r\n    uint confirmations;\r\n  }\r\n\r\n  Transaction[] public transactions;\r\n  mapping(uint => mapping(address => bool)) public isConfirmed;\r\n\r\n  event TransactionSubmitted(uint indexed transactionId, address indexed to, uint value);\r\n  event TransactionConfirmed(uint indexed transactionId, address indexed owner);\r\n  event ConfirmationRevoked(uint indexed transactionId, address indexed owner);\r\n  event TransactionExecuted(uint indexed transactionId);\r\n\r\n  modifier onlyOwner() {\r\n    require(isOwner[msg.sender], \"not an owner\");\r\n    _;\r\n  }\r\n\r\n  constructor(address[] memory owners_, uint requiredConfirmations_) {\r\n    require(owners_.length > 0, \"owners required\");\r\n    require(\r\n      requiredConfirmations_ > 0 && requiredConfirmations_ <= owners_.length,\r\n      \"invalid confirmations\"\r\n    );\r\n\r\n    for (uint i = 0; i < owners_.length; i++) {\r\n      address owner = owners_[i];\r\n      require(owner != address(0), \"zero owner\");\r\n      require(!isOwner[owner], \"owner is repeated\");\r\n\r\n      isOwner[owner] = true;\r\n      owners.push(owner);\r\n    }\r\n\r\n    requiredConfirmations = requiredConfirmations_;\r\n  }\r\n\r\n  receive() external payable {}\r\n\r\n  function submitTransaction(address to, uint value, bytes calldata data) external onlyOwner {\r\n    require(to != address(0), \"zero destination\");\r\n\r\n    uint transactionId = transactions.length;\r\n    transactions.push(\r\n      Transaction({\r\n        to: to,\r\n        value: value,\r\n        data: data,\r\n        executed: false,\r\n        confirmations: 0\r\n      })\r\n    );\r\n\r\n    emit TransactionSubmitted(transactionId, to, value);\r\n  }\r\n\r\n  function confirmTransaction(uint transactionId) external onlyOwner {\r\n    Transaction storage transaction = transactions[transactionId];\r\n    require(!transaction.executed, \"already executed\");\r\n    require(!isConfirmed[transactionId][msg.sender], \"already confirmed\");\r\n\r\n    isConfirmed[transactionId][msg.sender] = true;\r\n    transaction.confirmations++;\r\n\r\n    emit TransactionConfirmed(transactionId, msg.sender);\r\n  }\r\n\r\n  function revokeConfirmation(uint transactionId) external onlyOwner {\r\n    Transaction storage transaction = transactions[transactionId];\r\n    require(!transaction.executed, \"already executed\");\r\n    require(isConfirmed[transactionId][msg.sender], \"not confirmed\");\r\n\r\n    isConfirmed[transactionId][msg.sender] = false;\r\n    transaction.confirmations--;\r\n\r\n    emit ConfirmationRevoked(transactionId, msg.sender);\r\n  }\r\n\r\n  function executeTransaction(uint transactionId) external onlyOwner {\r\n    Transaction storage transaction = transactions[transactionId];\r\n    require(!transaction.executed, \"already executed\");\r\n    require(transaction.confirmations >= requiredConfirmations, \"not enough confirmations\");\r\n\r\n    transaction.executed = true;\r\n    (bool success, ) = transaction.to.call{value: transaction.value}(transaction.data);\r\n    require(success, \"transaction failed\");\r\n\r\n    emit TransactionExecuted(transactionId);\r\n  }\r\n}\r\n"
+      }
+    }
+  }
+}

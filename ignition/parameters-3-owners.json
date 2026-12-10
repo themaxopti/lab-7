@@ -1,0 +1,10 @@
+{
+  "MultiSigWalletModule": {
+    "owners": [
+      "0x4f4b31a72A431f68000a7871E89a94EC9c537824",
+      "0x5Fe5505C9Cb0E722b78F1b8e18a03a0b73a3C0f5",
+      "0x14926f0D75c54F83FBdA53141c905d9dC3852F64"
+    ],
+    "requiredConfirmations": 3
+  }
+}

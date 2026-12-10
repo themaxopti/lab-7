@@ -1,0 +1,49 @@
+{
+  "_format": "hh3-sol-build-info-1",
+  "id": "solc-0_8_39-a6c1f172d7825f376b21e3a2f4b655d2bf127c7a",
+  "solcVersion": "0.8.39",
+  "solcLongVersion": "0.8.39+commit.ce47f2c8",
+  "compilerType": "solc",
+  "toolVersions": {
+    "hardhat": "3.25.0"
+  },
+  "userSourceNameMap": {
+    "contracts/multisig/MockTarget.sol": "project/contracts/multisig/MockTarget.sol"
+  },
+  "input": {
+    "language": "Solidity",
+    "settings": {
+      "evmVersion": "osaka",
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "outputSelection": {
+        "*": {
+          "": [
+            "ast"
+          ],
+          "*": [
+            "abi",
+            "evm.bytecode.linkReferences",
+            "evm.bytecode.object",
+            "evm.bytecode.opcodes",
+            "evm.bytecode.sourceMap",
+            "evm.deployedBytecode.immutableReferences",
+            "evm.deployedBytecode.linkReferences",
+            "evm.deployedBytecode.object",
+            "evm.deployedBytecode.opcodes",
+            "evm.deployedBytecode.sourceMap",
+            "evm.methodIdentifiers"
+          ]
+        }
+      },
+      "remappings": []
+    },
+    "sources": {
+      "project/contracts/multisig/MockTarget.sol": {
+        "content": "// SPDX-License-Identifier: UNLICENSED\r\npragma solidity 0.8.39;\r\n\r\ncontract MockTarget {\r\n    uint256 public value;\r\n    event ValueChanged(uint256 newValue, address caller);\r\n\r\n    function setValue(uint256 _newValue) external {\r\n        value = _newValue;\r\n        emit ValueChanged(_newValue, msg.sender);\r\n    }\r\n}"
+      }
+    }
+  }
+}
